@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5fd6">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg">
+  <title>Склад</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>📦 Склад</h1>
+  <div class="search"><input id="q" type="search" placeholder="Поиск: название, бренд, код, ячейка" autocomplete="off"></div>
+  <button class="icon-btn" id="hdrScan" title="Сканировать">📷</button>
+</header>
+
+<main>
+  <!-- Товары -->
+  <section class="view active" id="v-items">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <button class="chip" id="fLow">⚠️ Заканчивается</button>
+      <span class="hint" id="count"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <button class="fab" id="addBtn">＋ Товар</button>
+  </section>
+
+  <!-- Сканер -->
+  <section class="view" id="v-scan">
+    <div id="reader"></div>
+    <div class="modes" id="modes">
+      <button class="chip on" data-m="view">👁 Смотреть</button>
+      <button class="chip" data-m="in">➕ Приход</button>
+      <button class="chip" data-m="out">➖ Расход</button>
+    </div>
+    <div class="row" id="qtyRow" style="display:none;margin-bottom:8px">
+      <label class="f" style="margin:0">Сколько за одно сканирование<input id="scanQty" type="number" inputmode="decimal" value="1" min="0.01" step="any"></label>
+    </div>
+    <form class="row" id="manual">
+      <input id="manualCode" placeholder="Или введите код вручную" style="flex:3;padding:10px;border:1px solid var(--line);border-radius:10px">
+      <button class="btn primary">Найти</button>
+    </form>
+    <p class="hint" id="camHint"></p>
+    <div class="scan-result" id="scanResult"></div>
+  </section>
+
+  <!-- Ячейки -->
+  <section class="view" id="v-cells">
+    <div class="toolbar">
+      <a class="chip" href="/labels?kind=cells" target="_blank">🖨 QR-этикетки ячеек</a>
+      <button class="chip" id="addCell">＋ Ячейка</button>
+    </div>
+    <div class="racks" id="racks"></div>
+  </section>
+
+  <!-- Журнал -->
+  <section class="view" id="v-log">
+    <div id="log"></div>
+  </section>
+
+  <!-- Ещё -->
+  <section class="view" id="v-more">
+    <div class="card" id="linkCard" style="display:none">
+      <h3>🌐 Ссылка для телефона</h3>
+      <p><a id="publicUrl" target="_blank"></a></p>
+      <p class="hint">Ссылка меняется при каждом запуске программы. Актуальную пришлёт телеграм-бот по команде /link.</p>
+    </div>
+    <div class="card">
+      <h3>📊 Excel</h3>
+      <div class="row">
+        <a class="btn primary" href="/api/export.xlsx" style="text-align:center;text-decoration:none">⬇️ Выгрузить остатки</a>
+        <label class="btn" style="text-align:center">⬆️ Загрузить файл<input type="file" id="impFile" accept=".xlsx" hidden></label>
+      </div>
+      <p class="hint">Загрузка обновит товары с совпадающим штрихкодом (или названием) и создаст новые. Количество из файла станет фактическим остатком. Удобно сначала выгрузить, поправить и загрузить обратно.</p>
+      <div id="impResult"></div>
+    </div>
+    <div class="card">
+      <h3>💰 Наценка по умолчанию</h3>
+      <form class="row" id="markupForm">
+        <input id="markupInput" type="number" inputmode="decimal" step="any" min="0" style="padding:10px;border:1px solid var(--line);border-radius:10px">
+        <button class="btn primary">Сохранить</button>
+      </form>
+      <p class="hint">Мин. цена продажи = себестоимость × (1 + наценка %). У товара можно задать свою наценку.</p>
+    </div>
+    <div class="card">
+      <h3>🏷 Этикетки</h3>
+      <div class="row">
+        <a class="btn" href="/labels?kind=cells" target="_blank" style="text-align:center;text-decoration:none">Ячейки</a>
+        <a class="btn" href="/labels?kind=items" target="_blank" style="text-align:center;text-decoration:none">Все товары</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🔒 Сменить пароль</h3>
+      <form id="pwForm">
+        <label class="f">Старый пароль<input name="old" type="password" required></label>
+        <label class="f">Новый пароль (от 6 символов)<input name="new" type="password" minlength="6" required></label>
+        <button class="btn primary block">Сменить</button>
+      </form>
+    </div>
+    <button class="btn red block" id="logout">Выйти</button>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="items" class="active"><span>📋</span>Товары</button>
+  <button data-v="cells"><span>🗄</span>Ячейки</button>
+  <button data-v="scan" class="scan"><span>📷</span>Скан</button>
+  <button data-v="log"><span>🕘</span>Журнал</button>
+  <button data-v="more"><span>⚙️</span>Ещё</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="sheet-top"><div class="grip"></div><button class="close-x" id="sheetClose" aria-label="Закрыть">✕</button></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script src="/static/vendor/html5-qrcode.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# секреты и данные склада — никогда в GitHub
+.env
+data/
+*.db
+cloudflared.exe
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# сборка
+build/
+dist/
+*.spec.bak
